@@ -28,9 +28,40 @@ prela(ci3725, ci4721).
 % ------------------------------------------------- tus predicados
 
 % prelacion_total(?A, ?B)
+% Verdadero si la materia A prela a la materia B de forma directa o indirecta.
+prelacion_total(A, B) :-
+    prela(A, B).
+prelacion_total(A, B) :-
+    prela(A, X),
+    prelacion_total(X, B).
 
 % cadena(?A, ?B, ?Camino)
+% Verdadero si Camino es una lista de materias que comienza en A, termina en B,
+% y cada elemento prela directamente al siguiente.
+cadena(A, B, [A, B]) :-
+    prela(A, B).
+cadena(A, B, [A | Resto]) :-
+    prela(A, X),
+    cadena(X, B, Resto).
 
 % no_miembro(+X, +Lista)
+% Verdadero si el átomo X no pertenece a la lista de átomos Lista.
+no_miembro(_, []).
+no_miembro(X, [Y | Resto]) :-
+    X \== Y,
+    no_miembro(X, Resto).
 
 % cadena_segura(+A, ?B, ?Camino)
+% Verdadero si Camino es una cadena de prelaciones desde A hasta B sin materias repetidas.
+cadena_segura(A, B, Camino) :-
+    cadena_segura_aux(A, B, [A], Camino).
+
+% cadena_segura_aux(+Actual, ?Destino, +Visitados, ?Camino)
+% Predicado auxiliar que acumula las materias visitadas para evitar ciclos.
+cadena_segura_aux(A, B, Visitados, [A, B]) :-
+    prela(A, B),
+    no_miembro(B, Visitados).
+cadena_segura_aux(A, B, Visitados, [A | Resto]) :-
+    prela(A, X),
+    no_miembro(X, Visitados),
+    cadena_segura_aux(X, B, [X | Visitados], Resto).
