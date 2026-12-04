@@ -1,8 +1,8 @@
 % =====================================================================
 %  CI-3661 — Tarea 2 (Prolog) — Septiembre–Diciembre 2026
 %  Problema 1: prelaciones
-%  Nombre:
-%  Carnet:
+%  Nombre: Carlos Moreno
+%  Carnet: 21-10409
 % =====================================================================
 :- encoding(utf8).
 :- dynamic prela/2.     % para que las pruebas puedan agregar un ciclo

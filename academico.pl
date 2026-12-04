@@ -1,8 +1,8 @@
 % =====================================================================
 %  CI-3661 — Tarea 2 (Prolog) — Septiembre–Diciembre 2026
 %  Problema 2: base de datos académica
-%  Nombre:
-%  Carnet:
+%  Nombre: Carlos Moreno
+%  Carnet: 21-10409
 % =====================================================================
 :- encoding(utf8).
 
@@ -47,13 +47,39 @@ requisitos(ci2525, [ma1111]).
 % ------------------------------------------------- Problema 2
 
 % profesor_de(?Profesor, ?Estudiante)
+% Verdadero si el profesor dicta o dictó alguna materia que el estudiante cursa o cursó.
+profesor_de(P, E) :-
+    dicta(P, M),
+    cursa(E, M).
 
 % aprobado(?Estudiante, ?Materia)
+% Verdadero si el estudiante cursó la materia y obtuvo una nota mayor o igual a 50.
+aprobado(E, M) :-
+    nota(E, M, Nota),
+    Nota >= 50.
 
 % aplazado(?Estudiante)
+% Verdadero si el estudiante tiene al menos una materia con nota estrictamente menor a 50.
+aplazado(E) :-
+    nota(E, _, Nota),
+    Nota < 50.
 
 % aprobo_todas(?Estudiante, +Materias)
+% Verdadero si el estudiante aprobó todas las materias listadas en Materias.
+aprobo_todas(_, []).
+aprobo_todas(E, [M | Resto]) :-
+    aprobado(E, M),
+    aprobo_todas(E, Resto).
 
 % puede_inscribir(?Estudiante, ?Materia)
+% Verdadero si la materia tiene requisitos registrados y el estudiante los aprobó todos.
+puede_inscribir(E, M) :-
+    requisitos(M, Requisitos),
+    aprobo_todas(E, Requisitos).
 
 % companeros(?E1, ?E2)
+% Verdadero si E1 y E2 son estudiantes distintos que cursan o cursaron una misma materia.
+companeros(E1, E2) :-
+    cursa(E1, M),
+    cursa(E2, M),
+    E1 \== E2.
