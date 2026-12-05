@@ -1,0 +1,155 @@
+DECLARACION DE USO DE IA:
+Se utilizo un asistente de IA (Gemini de web) para la elaboracion de
+este proyecto. Mas especificamente, fue utilizado para la correccion
+de errores de implementacion y consultas con respecto al syntaxis del
+del programa.
+
+=====================================================================
+PROBLEMA 1
+=====================================================================
+
+1. ¿Qué pasa con la consulta prelacion_total(ma1111, X) si se piden 
+todas las respuestas con;? ¿Y con prelacion_total(ci3661, ma1111)?
+Explica por qué, en términos del árbol de búsqueda, no solo qué observas.
+
+R: Si se pide todas las respuestas con ';' tras aver agregado 
+prela(ci4721, ma1111) Prolog devuelve todas las materias alcanzables
+en el grafo desde ma1111, luego cuando llega a ci4721 vuelve a generar
+ma1111 debido al error introducido (prela(ci4721, ma1111)), luego se
+generan nuevamente todas las materias alcanzables desde ma1111 y se
+repite el proceso otra vez, creando un bucle infinito. En terminos de
+un arbol recursivo, esto significa que una de las hojas del arbol esta
+conectada con la raiz (la raiz es hija de la hoja), lo que hace que
+exista una rama infinita. Por el otro lado, prelacion_total(ci3661, ma1111)
+devuelve false ya que segun la informacion dada no existe ninguna materia
+que sea prelada por ci3661. En terminos de un arbol de busqueda, el nodo 
+ci3661 no tiene ninguna hoja y por ende no es una raiz de ninguna subrama
+del arbol.
+
+2. ¿Cambia algo si inviertes el orden de las dos cláusulas de tu prelacion_total? 
+¿Y si inviertes el orden de los objetivos en la cláusula recursiva? Pruébalo 
+y explícalo.
+
+R: Al invertir el orden de las dos cláusulas, sin ciclos obtienes las mismas 
+respuestas pero en otro orden: Prolog se va primero por lo más profundo 
+antes de revisar las directas. Pero si hay un ciclo en el camino, se queda 
+pegado dando vueltas en la recursión desde el principio y ni siquiera te 
+devuelve la primera solución.
+
+Y si inviertes los dos objetivos dentro de la regla recursiva, el programa 
+pierde el hilo de dónde empezó porque hace la llamada recursiva con las 
+variables sueltas. Si no hay ciclos, igual termina pero tarda muchísimo 
+más porque se pone a buscar caminos por todo el grafo a ciegas antes de
+verificar si conectan con tu materia; y si llega a haber un ciclo en 
+cualquier parte del archivo (aunque no esté conectado a tu materia), 
+se mete en una recursión infinita y revienta la memoria antes de 
+comprobar nada.
+
+=====================================================================
+PROBLEMA 2
+=====================================================================
+
+1. ¿Por qué companeros(madoka, homura) tiene éxito más de una vez?
+
+R: Por que madoka y homura coinciden en mas de una materia debtro de la
+base de hechos (ambas ven ci2611, ci2612, y ci3661). La regla definida
+companeros(E1, E2) tiene exito por cada valor distito de la variable
+M utilizada en el codigo. Si pides mas respuestas con ';' Prolog hara
+backtracking sobre M y devolvera true por cada materia que comparten.
+
+2. ¿Qué pasa si la condición E1 \== E2 va al principio de la regla en 
+vez de al final? Prueba la consulta companeros(X, Y) con ambas versiones 
+y explica la diferencia.
+
+R: El operador \== evalua desigualdad, por lo que si se pone al inicio
+causara que se comparen las variables E1 y E2 cuando no tienen ningun
+valor y por ende, al comparar dos variables libres siempre retornara true
+y generara resultados invalidaos. Si la condicion E1 \== E2 esta al final, 
+las variables estan instanciadas E1 = cursa(E1,M) y E2 = cursa(E2,M), por
+lo cual al comparar E1 \== E2 causara que se devuelva true si E1 Y E2 cursan
+la materia M y false si alguna de las dos no la esta cursando.
+
+=====================================================================
+PROBLEMA 3
+=====================================================================
+
+========================================================================
+PROBLEMA 3: LISTAS Y RLE (listas.pl)
+========================================================================
+
+Carnet: 21-10409
+D = [2, 1, 1, 0, 4, 0, 9]
+C = [2-1, 1-2, 0-1, 4-1, 0-1, 9-1]
+
+--- Tabla de modos para comprimir/2 ---
+
+* Modo (+, +)
+  Consulta: comprimir([2,1,1,0,4,0,9], [2-1, 1-2, 0-1, 4-1, 0-1, 9-1]).
+  Respuesta: true.
+  Explicación: Con ambos argumentos instanciados, comprimir_aux/4 agrupa los
+  elementos consecutivos iguales mediante X == Actual y X \== Actual, y
+  unifica cada par Actual-N generado con la lista comprimida recibida.
+
+* Modo (+, -)
+  Consulta: comprimir([2,1,1,0,4,0,9], R).
+  Respuesta: R = [2-1, 1-2, 0-1, 4-1, 0-1, 9-1] ; false.
+  Explicación: Al estar instanciada la lista de entrada, comprimir_aux/4
+  recorre determinísticamente la lista incrementando el acumulador con
+  N1 is N + 1 cuando X == Actual y cerrando cada corrida cuando X \== Actual.
+
+* Modo (-, +)
+  Consulta: comprimir(L, [2-1, 1-2, 0-1, 4-1, 0-1, 9-1]).
+  Respuesta: false.
+  Explicación: Al ser L una lista de variables libres distintas, la guarda
+  X == Actual siempre falla (porque dos variables libres distintas no son
+  idénticas sintácticamente), por lo que solo intenta emitir pares con
+  conteo 1 y falla al intentar unificar 1 con el conteo 2 del par 1-2.
+
+* Modo (-, -)
+  Consulta: comprimir(L, R).
+  Respuesta: L = [], R = [] ; L = [_A], R = [_A-1] ; L = [_A, _B], R = [_A-1, _B-1] ; ... (no termina / produce infinitas respuestas).
+  Explicación: Como cada nuevo elemento generado es una variable libre
+  distinta, X == Actual falla siempre y X \== Actual tiene éxito siempre,
+  generando infinitas listas de variables libres con conteo 1 por elemento.
+
+--- Tabla de modos para expandir/2 ---
+
+* Modo (+, +)
+  Consulta: expandir([2-1, 1-2, 0-1, 4-1, 0-1, 9-1], [2,1,1,0,4,0,9]).
+  Respuesta: true.
+  Explicación: Para cada par X-N instanciado, repetir/3 construye la sublista
+  de N repeticiones y append/3 concatena los fragmentos verificando que el
+  resultado coincida exactamente con la lista expandida dada.
+
+* Modo (+, -)
+  Consulta: expandir([2-1, 1-2, 0-1, 4-1, 0-1, 9-1], L).
+  Respuesta: L = [2, 1, 1, 0, 4, 0, 9] ; false.
+  Explicación: Como cada cantidad N está instanciada y cumple N > 0,
+  repetir/3 decrementa N con N1 is N - 1 hasta 0 de forma determinística
+  y append/3 ensambla en L la lista completa.
+
+* Modo (-, +)
+  Consulta: expandir(C, [2,1,1,0,4,0,9]).
+  Respuesta: ERROR: Arguments are not sufficiently instantiated
+  Explicación: Al unificar C con [X-N | Resto], la variable N queda sin
+  instanciar y la evaluación inmediata de la guarda aritmética N > 0 lanza
+  el error de instanciación antes de poder generar elementos.
+
+* Modo (-, -)
+  Consulta: expandir(C, L).
+  Respuesta: C = [], L = [] ; ERROR: Arguments are not sufficiently instantiated
+  Explicación: La primera respuesta unifica directamente con el hecho base
+  expandir([], []), pero al pedir más soluciones con ; entra en la cláusula
+  recursiva con N sin instanciar y falla en la guarda aritmética N > 0.
+
+--- ¿Se puede escribir un solo predicado reversible? ---
+
+Sí se puede escribir un único predicado relacional puro que funcione bien
+tanto en modo (+,-) como en modo (-,+). Para lograrlo en mi implementación 
+habría que eliminar toda la aritmética no reversible (is/2, >, +, -) y las 
+comparaciones sintácticas no declarativas (==, \==), sustituyendo los conteos
+numéricos por números de Peano (0, s(0), s(s(0))...) o restricciones aritméticas 
+clpfd (#=/2, #>/2), y exigiendo explícitamente al cerrar cada corrida que el 
+siguiente elemento sea distinto mediante desigualdad declarativa (dif(X, Actual)) 
+o que la lista haya terminado; así Prolog puede unificar y restringir longitudes
+y valores en ambos sentidos sin errores de instanciación.
